@@ -19,6 +19,8 @@ const THEME_CHOICES = {
   horror: "Terror · Ruína",
 };
 
+const NARRATIVES = ["observa", "mensagem_indireta", "bencao", "interesse", "rejeita"];
+
 const BUILTINS = {
   system: { name: "Sistema", type: "system", theme: "system", icon: "fa-solid fa-bell", title: "SISTEMA", body: "Requisitos ocultos cumpridos. Recompensa liberada.", emitter: "Sistema", tag: "", footer: "SISTEMA", stats: [], duration: 7000, mode: "both", sound: true },
   quest: { name: "Quest", type: "quest", theme: "system", icon: "fa-solid fa-scroll", title: "NOVA MISSÃO", body: "Sobreviva à Masmorra Dupla.", emitter: "Janela de Quest", tag: "QUEST REGISTRADA", footer: "JANELA DE QUEST", stats: [], duration: 9000, mode: "both", sound: true },
@@ -89,12 +91,15 @@ function normalizeProfile(raw, id = uid()) {
   const rawDuration = p.duration ?? p.duracao;
   const rawMode = p.mode ?? (p.modo === "ambos" ? "both" : p.modo);
   const rawSound = p.sound ?? (p.som === undefined ? undefined : p.som !== false);
+  const type = p.type ?? p.tipo ?? "custom";
   return {
     id: p.id ?? id,
     name: String(p.name ?? p.rotulo ?? id),
     builtin: Boolean(p.builtin),
-    type: p.type ?? p.tipo ?? "custom",
-    severity: normalizeSeverity(p.type ?? p.tipo ?? "custom", p.severity),
+    type,
+    // Tipo narrativo só existe para Constelação; sem isto o seletor voltava a "Nenhum" ao salvar ou importar.
+    narrative: type === "constellation" && NARRATIVES.includes(p.narrative) ? p.narrative : "",
+    severity: normalizeSeverity(type, p.severity),
     theme: normalizeTheme(p.theme ?? "system"),
     icon: normalizeIcon(p.icon ?? p.icone ?? "fa-solid fa-satellite-dish"),
     title: p.title ?? p.titulo ?? "NOVA MENSAGEM",
@@ -338,7 +343,7 @@ Hooks.once("ready", async () => {
   }
   const api = { openManager: () => openManager(api), send, getProfile: findProfile, getProfiles, saveProfile, deleteProfile, getGroups, saveGroups, renderMessage, normalizeProfile, BUILTINS, getTheme: configuredTheme };
   game.lumennNotify = api;
-  window.SLS = { __v: "module-0.4.0", abrir: api.openManager, send: (data, body) => typeof data === "string" ? send({ profile: data, body }) : send(data), perfis: BUILTINS };
+  window.SLS = { __v: "module-0.4.1", abrir: api.openManager, send: (data, body) => typeof data === "string" ? send({ profile: data, body }) : send(data), perfis: BUILTINS };
 });
 
 export { BUILTINS, getProfiles, getGroups, normalizeProfile, renderMessage, send, saveProfile, deleteProfile };

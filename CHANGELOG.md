@@ -5,6 +5,14 @@ Todas as mudanças relevantes do módulo **Lumenn Notify** são registradas aqui
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento é [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.1] - 2026-11-30
+
+- **Correção:** o tipo narrativo da Constelação (`narrative`) se perdia ao salvar
+  e ao importar perfis, porque `normalizeProfile()` não o devolvia e o seletor
+  voltava a "Nenhum". Agora ele é mantido para perfis do tipo Constelação quando
+  é `observa`, `mensagem_indireta`, `bencao`, `interesse` ou `rejeita`; qualquer
+  outro valor vira vazio. Quatro testes novos no harness.
+
 ## [0.4.0] - 2026-11-30
 
 - **Export para Journal.** Cada mensagem enviada vira uma entrada num

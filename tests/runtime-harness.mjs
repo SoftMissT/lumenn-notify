@@ -279,6 +279,19 @@ else bad("falha no Journal não impede a mensagem", "send quebrou");
 globalThis.JournalEntry.create = realCreate;
 globalThis.game.journal = { find: (fn) => journals.find(fn) };
 
+console.log("\n[tipo narrativo]");
+await globalThis.game.lumennNotify.saveProfile({ id: "narr-1", name: "Reação", type: "constellation", narrative: "mensagem_indireta", title: "X" });
+if (globalThis.game.lumennNotify.getProfile("narr-1")?.narrative === "mensagem_indireta") ok("saveProfile preserva o tipo narrativo da Constelação");
+else bad("saveProfile preserva o tipo narrativo", JSON.stringify(globalThis.game.lumennNotify.getProfile("narr-1")));
+const importedNarr = globalThis.game.lumennNotify.normalizeProfile({ type: "constellation", narrative: "bencao" });
+if (importedNarr.narrative === "bencao") ok("normalizeProfile (importação) mantém narrative válido");
+else bad("normalizeProfile (importação) mantém narrative válido", importedNarr.narrative);
+if (globalThis.game.lumennNotify.normalizeProfile({ type: "constellation", narrative: "inventado" }).narrative === "") ok("narrative desconhecido vira vazio");
+else bad("narrative desconhecido vira vazio", "aceitou valor fora da lista");
+if (globalThis.game.lumennNotify.normalizeProfile({ type: "alert", narrative: "observa" }).narrative === "") ok("narrative fora de Constelação é descartado");
+else bad("narrative fora de Constelação é descartado", "manteve em tipo não-constelação");
+await globalThis.game.lumennNotify.deleteProfile("narr-1");
+
 console.log("\n[grupos]");
 await globalThis.game.lumennNotify.saveGroups({ "g-1": { id: "g-1", name: "Mesa 1", userIds: ["p1", "p2"] } });
 if (globalThis.game.lumennNotify.getGroups()["g-1"]?.userIds.length === 2) ok("saveGroups + getGroups");
