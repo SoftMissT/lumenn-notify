@@ -53,18 +53,42 @@ const core = readFileSync(join(ROOT, "styles", "lumenn-notify.css"), "utf8");
 for (const theme of themes) {
   const block = core.match(new RegExp(`\\.lumenn-notify-manager\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
   const value = (name) => block.match(new RegExp(`--lm-manager-${name}:\\s*([^;]+)`))?.[1]?.trim();
-  const panel = hex(value("panel"));
-  const text = hex(value("text"));
-  const warning = hex(value("warning"));
-  const error = hex(value("error"));
-  if (!panel || !text || !warning || !error) throw new Error(`${theme}: manager tokens de contraste ausentes`);
-  for (const [label, color] of [["text", text], ["warning", warning], ["error", error]]) {
-    const ratio = contrast(color, panel);
-    if (ratio < 4.5) {
-      failed += 1;
-      console.error(`✗ manager ${theme}/${label}: contraste ${ratio.toFixed(2)} < 4.5`);
+  const names = ["bg", "panel", "sidebar", "text", "dim", "accent", "success", "warning", "error", "on-accent"];
+  const t = Object.fromEntries(names.map((name) => [name, hex(value(name))]));
+  const absent = names.filter((name) => !t[name]);
+  if (absent.length) throw new Error(`${theme}: manager tokens de contraste ausentes ou fora de hex6 (${absent.join(", ")})`);
+  const white = [1, 1, 1];
+  const black = [0, 0, 0];
+  // Superfícies reais do console, com as misturas que o CSS faz via color-mix.
+  const surfaces = {
+    bg: t.bg,
+    panel: t.panel,
+    sidebar: t.sidebar,
+    input: composite(t.bg, 0.88, black),
+    contador: composite(t.text, 0.12, t.panel),
+    "aviso-warn": composite(t.warning, 0.08, t.sidebar),
+    "aviso-error": composite(t.error, 0.08, t.sidebar),
+    "aviso-info": composite(t.accent, 0.08, t.sidebar),
+  };
+  const check = (label, color, backgrounds) => {
+    let worst = null;
+    for (const name of backgrounds) {
+      const ratio = contrast(color, surfaces[name] ?? name);
+      if (!worst || ratio < worst.ratio) worst = { ratio, name };
     }
-  }
+    if (worst.ratio < 4.5) {
+      failed += 1;
+      console.error(`✗ manager ${theme}/${label}: contraste ${worst.ratio.toFixed(2)} < 4.5 em ${worst.name}`);
+    } else console.log(`✓ manager ${theme}/${label}: ${worst.ratio.toFixed(2)} (pior fundo: ${worst.name})`);
+  };
+  check("text", t.text, ["bg", "panel", "sidebar", "input", "contador", "aviso-warn", "aviso-error", "aviso-info"]);
+  check("dim", t.dim, ["bg", "panel", "sidebar", "input"]);
+  // Texto colorido só aparece sobre as superfícies escuras, nunca sobre accent-soft.
+  for (const label of ["accent", "success", "warning", "error"]) check(label, t[label], ["bg", "panel", "sidebar"]);
+  // Botão primário e Salvar pendente: texto on-accent sobre o accent e o hover clareado.
+  surfaces["accent"] = t.accent;
+  surfaces["accent-hover"] = composite(t.accent, 0.82, white);
+  check("on-accent", t["on-accent"], ["accent", "accent-hover"]);
 }
 
 if (failed) process.exit(1);

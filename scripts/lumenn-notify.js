@@ -1,4 +1,5 @@
 import { openManager } from "./lumenn-notify-manager.js";
+import { archiveMessage } from "./lumenn-journal.js";
 
 const NS = "lumenn-notify";
 const KEY = "library";
@@ -9,6 +10,7 @@ const DEFAULT_MODE_KEY = "defaultMode";
 const DEFAULT_SOUND_KEY = "defaultSound";
 const MAX_OVERLAYS_KEY = "maxOverlays";
 const LIGHT_MODE_KEY = "lightMode";
+const EXPORT_JOURNAL_KEY = "exportJournal";
 const SCHEMA = 1;
 const THEME_CHOICES = {
   system: "System · Azul técnico",
@@ -170,6 +172,11 @@ function registerSettings() {
     scope: "world", config: true, type: Boolean, default: false,
     onChange: (enabled) => Hooks.callAll("lumennNotifyLightModeChanged", Boolean(enabled)),
   });
+  register(EXPORT_JOURNAL_KEY, {
+    name: "Exportar mensagens para Journal",
+    hint: "Cada mensagem enviada vira uma entrada num Journal: um registro geral para as públicas e um Journal exclusivo por jogador para as privadas.",
+    scope: "world", config: true, type: Boolean, default: true,
+  });
 }
 
 function getProfiles() {
@@ -234,6 +241,7 @@ async function send(data = {}) {
     sound: null,
     flags: { [NS]: { snapshot } }
   });
+  if (settingValue(EXPORT_JOURNAL_KEY, true) !== false) await archiveMessage(NS, { profile: effective, whisper, sentAt: snapshot.sentAt });
   return message;
 }
 
@@ -330,7 +338,7 @@ Hooks.once("ready", async () => {
   }
   const api = { openManager: () => openManager(api), send, getProfile: findProfile, getProfiles, saveProfile, deleteProfile, getGroups, saveGroups, renderMessage, normalizeProfile, BUILTINS, getTheme: configuredTheme };
   game.lumennNotify = api;
-  window.SLS = { __v: "module-0.3.1", abrir: api.openManager, send: (data, body) => typeof data === "string" ? send({ profile: data, body }) : send(data), perfis: BUILTINS };
+  window.SLS = { __v: "module-0.4.0", abrir: api.openManager, send: (data, body) => typeof data === "string" ? send({ profile: data, body }) : send(data), perfis: BUILTINS };
 });
 
 export { BUILTINS, getProfiles, getGroups, normalizeProfile, renderMessage, send, saveProfile, deleteProfile };

@@ -4,6 +4,22 @@
    escopados por [data-theme="<id>"].
    ============================================================ */
 
+/* Fontes do HUD (Barlow Condensed, SIL OFL 1.1: assets/fonts/OFL-BarlowCondensed.txt). */
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/BarlowCondensed-700-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fonts/BarlowCondensed-800-latin.woff2") format("woff2");
+}
+
 /* ---------- Cartão de mensagem (chat + overlay) ---------- */
 .ln-message {
   display: block;
@@ -53,6 +69,10 @@
   border: 1px solid color-mix(in srgb, var(--lm-accent, currentColor) 80%, transparent);
   border-radius: 0;
   box-shadow: 0 0 12px var(--lm-stat-bg, transparent);
+}
+/* Perfil sem tag: o chip vazio virava um retângulo solto no canto. */
+.ln-message .ln-tag:empty {
+  display: none;
 }
 .ln-message header {
   display: flex;
@@ -323,9 +343,15 @@
 }
 
 /* ---------- Gerenciador (ApplicationV2) ---------- */
+/* HUD de MMORPG: fundo quase preto, amarelo neon só na ação principal, ciano
+   para estrutura e dados. Cantos cortados (clip-path) em painéis e botões,
+   linhas de varredura estáticas, títulos condensados e rótulos monoespaçados.
+   Escalas: espaço 4/8/12/16/24 px, pesos 400/700/800, texto 12/14/15 px.
+   Cor só por tokens --lm-manager-*, definidos por tema no primeiro bloco
+   abaixo (o contrast-check lê esse bloco). Sem animação de entrada. */
 .lumenn-notify-manager {
-  width: min(1280px, calc(100vw - 24px)) !important;
-  height: min(820px, calc(100vh - 24px)) !important;
+  /* Sem !important: a posição da ApplicationV2 (1280x820) define o tamanho e a
+     alça de redimensionar funciona; o teto mantém a janela dentro da tela. */
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
   background: var(--lm-manager-bg);
@@ -334,8 +360,8 @@
   font-family: var(--lm-manager-font-ui);
 }
 .lumenn-notify-manager .window-header {
-  background: linear-gradient(90deg, var(--lm-manager-bg), var(--lm-manager-panel));
-  border-bottom: 1px solid var(--lm-manager-line);
+  background: var(--lm-manager-sidebar);
+  border-bottom: 2px solid var(--lm-manager-accent);
   color: var(--lm-manager-text);
 }
 .lumenn-notify-manager .window-title,
@@ -343,29 +369,38 @@
   color: var(--lm-manager-text) !important;
 }
 .lumenn-notify-manager .window-content {
+  /* O layout responde à largura da janela, não à da tela. */
+  container: lm-window / inline-size;
+  display: flex;
+  flex-direction: column;
   padding: 0;
+  overflow: hidden;
   background: var(--lm-manager-bg);
   color: var(--lm-manager-text);
 }
 .lumenn-notify-manager[data-theme="system"] {
-  --lm-manager-bg: #06101f;
-  --lm-manager-panel: #0a1d35;
-  --lm-manager-line: rgba(61, 184, 255, 0.5);
-  --lm-manager-text: #f2f7ff;
-  --lm-manager-dim: #b7cbe1;
-  --lm-manager-accent: #3db8ff;
-  --lm-manager-accent-2: #6de3c1;
-  --lm-manager-focus: rgba(98, 215, 255, 0.42);
-  --lm-manager-grid: rgba(98, 215, 255, 0.055);
-  --lm-manager-sidebar: #09131f;
-  --lm-manager-atmosphere: linear-gradient(115deg, transparent 0 22%, rgba(98, 215, 255, 0.08) 22.1%, transparent 22.4%), linear-gradient(295deg, transparent 0 68%, rgba(210, 167, 90, 0.08) 68.1%, transparent 68.35%);
-  --lm-manager-font-display: "Orbitron", "Rajdhani", sans-serif;
+  --lm-manager-bg: #07080C;
+  --lm-manager-panel: #10131B;
+  --lm-manager-line: #2A3144;
+  --lm-manager-text: #E8ECF4;
+  --lm-manager-dim: #9AA3B2;
+  --lm-manager-accent: #FFD60A;
+  --lm-manager-accent-2: #00E5FF;
+  --lm-manager-focus: rgba(0, 229, 255, 0.5);
+  --lm-manager-grid: rgba(255, 255, 255, 0.035);
+  --lm-manager-sidebar: #0D1018;
+  --lm-manager-atmosphere: none;
+  --lm-manager-font-display: "Barlow Condensed", "Rajdhani", sans-serif;
   --lm-manager-font-ui: "Rajdhani", sans-serif;
-  --lm-manager-title-shadow: 0 0 18px rgba(98, 215, 255, 0.3);
-  --lm-manager-warning: #F3C969;
-  --lm-manager-error: #F2768E;
-  --lm-manager-error-soft: rgba(242, 118, 142, 0.12);
-  --lm-manager-radius: 4px;
+  --lm-manager-font-mono: "Share Tech Mono", Consolas, "Lucida Console", monospace;
+  --lm-manager-title-shadow: 2px 0 #00E5FF;
+  --lm-manager-success: #2EE6A6;
+  --lm-manager-warning: #F2A900;
+  --lm-manager-error: #FF6B81;
+  --lm-manager-error-soft: rgba(255, 107, 129, 0.12);
+  --lm-manager-on-accent: #07080C;
+  --lm-manager-radius: 0;
+  --lm-manager-cut: 14px;
 }
 .lumenn-notify-manager[data-theme="fantasy"] {
   --lm-manager-bg: #1a1009;
@@ -381,11 +416,15 @@
   --lm-manager-atmosphere: repeating-linear-gradient(135deg, transparent 0 17px, rgba(255, 233, 187, 0.035) 18px, transparent 19px), radial-gradient(circle at 82% 20%, rgba(226, 184, 102, 0.14), transparent 30%);
   --lm-manager-font-display: "Cinzel", Georgia, serif;
   --lm-manager-font-ui: "Cormorant Garamond", Georgia, serif;
+  --lm-manager-font-mono: "Cormorant Garamond", Georgia, serif;
   --lm-manager-title-shadow: 0 0 16px rgba(226, 184, 102, 0.25);
+  --lm-manager-success: #b9d98b;
   --lm-manager-warning: #F1C56A;
   --lm-manager-error: #F0A09A;
   --lm-manager-error-soft: rgba(156, 52, 52, 0.12);
+  --lm-manager-on-accent: #1a1009;
   --lm-manager-radius: 6px;
+  --lm-manager-cut: 0px;
 }
 .lumenn-notify-manager[data-theme="cyberpunk"] {
   --lm-manager-bg: #000000;
@@ -401,11 +440,15 @@
   --lm-manager-atmosphere: linear-gradient(rgba(85, 234, 212, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(243, 230, 0, 0.07) 1px, transparent 1px), linear-gradient(135deg, transparent 0 45%, rgba(197, 0, 60, 0.1) 45.2%, transparent 45.6%);
   --lm-manager-font-display: "IBM Plex Mono", "JetBrains Mono", monospace;
   --lm-manager-font-ui: "IBM Plex Mono", "JetBrains Mono", monospace;
+  --lm-manager-font-mono: "IBM Plex Mono", "JetBrains Mono", monospace;
   --lm-manager-title-shadow: 0 0 20px rgba(38, 230, 211, 0.28);
+  --lm-manager-success: #55ead4;
   --lm-manager-warning: #F3E600;
   --lm-manager-error: #FF8BA8;
   --lm-manager-error-soft: rgba(197, 0, 60, 0.14);
+  --lm-manager-on-accent: #000000;
   --lm-manager-radius: 0;
+  --lm-manager-cut: 12px;
 }
 .lumenn-notify-manager[data-theme="horror"] {
   --lm-manager-bg: #0c0d0e;
@@ -421,495 +464,886 @@
   --lm-manager-atmosphere: radial-gradient(ellipse at 62% 18%, rgba(199, 227, 154, 0.12), transparent 34%), radial-gradient(ellipse at center, transparent 36%, rgba(0, 0, 0, 0.52) 100%);
   --lm-manager-font-display: "Cormorant Garamond", Georgia, serif;
   --lm-manager-font-ui: "Source Serif 4", Georgia, serif;
+  --lm-manager-font-mono: "Source Serif 4", Georgia, serif;
   --lm-manager-title-shadow: 0 0 16px rgba(185, 77, 60, 0.32);
+  --lm-manager-success: #b5c48e;
   --lm-manager-warning: #A59B78;
   --lm-manager-error: #E6A29A;
   --lm-manager-error-soft: rgba(176, 80, 69, 0.12);
+  --lm-manager-on-accent: #0c0d0e;
   --lm-manager-radius: 2px;
+  --lm-manager-cut: 0px;
 }
 .lumenn-notify-manager .lm-manager {
+  --lm-manager-accent-soft: color-mix(in srgb, var(--lm-manager-accent) 14%, transparent);
+  --lm-manager-accent-line: color-mix(in srgb, var(--lm-manager-accent) 42%, transparent);
+  --lm-manager-input: color-mix(in srgb, var(--lm-manager-bg) 88%, black);
+  --lm-manager-hover: color-mix(in srgb, var(--lm-manager-text) 7%, transparent);
   position: relative;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 248px minmax(0, 1fr);
+  flex: 1 1 auto;
   height: 100%;
   min-height: 0;
-  color: var(--lm-manager-text);
-  font-family: var(--lm-manager-font-ui, var(--lm-font-ui, sans-serif));
-  --lm-manager-accent-soft: color-mix(in srgb, var(--lm-manager-accent) 16%, transparent);
-  --lm-manager-accent-line: color-mix(in srgb, var(--lm-manager-accent) 42%, transparent);
+  min-width: 0;
   background: var(--lm-manager-bg);
+  color: var(--lm-manager-text);
+  font-family: var(--lm-manager-font-ui, sans-serif);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
 }
+/* Camada de varredura: linhas finas por cima do fundo, sem capturar clique. */
 .lumenn-notify-manager .lm-manager::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.92;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--lm-manager-bg) 94%, transparent), color-mix(in srgb, var(--lm-manager-panel) 72%, transparent) 48%, color-mix(in srgb, var(--lm-manager-bg) 92%, transparent)),
-    repeating-linear-gradient(0deg, transparent 0 31px, var(--lm-manager-grid) 32px),
-    repeating-linear-gradient(90deg, transparent 0 47px, var(--lm-manager-grid) 48px),
+    repeating-linear-gradient(0deg, var(--lm-manager-grid) 0 1px, transparent 1px 4px),
     var(--lm-manager-atmosphere);
 }
+/* Colchetes de canto da janela: quatro L amarelos, sem moldura contínua. */
 .lumenn-notify-manager .lm-manager::after {
   content: "";
   position: absolute;
-  inset: 9px;
-  z-index: 0;
-  border: 1px solid var(--lm-manager-accent-line);
+  inset: 6px;
+  z-index: 3;
   pointer-events: none;
-}
-.lumenn-notify-manager[data-theme="system"] .lm-manager::after {
-  box-shadow: inset 0 0 0 4px var(--lm-manager-bg), inset 0 0 0 5px var(--lm-manager-accent-line);
-}
-.lumenn-notify-manager[data-theme="fantasy"] .lm-manager::before {
   background:
-    radial-gradient(ellipse at 72% 28%, transparent 0 9%, rgba(232, 217, 181, 0.06) 9.4% 9.8%, transparent 10.2% 16%, rgba(232, 217, 181, 0.05) 16.4% 16.8%, transparent 17.2%),
-    repeating-linear-gradient(118deg, transparent 0 24px, rgba(232, 217, 181, 0.025) 25px, transparent 27px),
-    linear-gradient(100deg, rgba(26, 16, 9, 0.98), rgba(49, 32, 17, 0.9));
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) top left / 20px 2px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) top left / 2px 20px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) top right / 20px 2px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) top right / 2px 20px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) bottom left / 20px 2px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) bottom left / 2px 20px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) bottom right / 20px 2px no-repeat,
+    linear-gradient(var(--lm-manager-accent), var(--lm-manager-accent)) bottom right / 2px 20px no-repeat;
 }
-.lumenn-notify-manager[data-theme="fantasy"] .lm-manager::after {
-  border-color: rgba(210, 169, 77, 0.56);
-  box-shadow: inset 0 0 0 3px rgba(26, 16, 9, 0.9), inset 0 0 0 4px rgba(232, 217, 181, 0.2);
-}
-.lumenn-notify-manager[data-theme="cyberpunk"] .lm-manager::after {
-  inset: 0;
-  border: 0;
-  background: repeating-linear-gradient(135deg, #f3e600 0 10px, #000 10px 20px) top / 100% 6px no-repeat;
-}
-.lumenn-notify-manager[data-theme="horror"] .lm-manager::before {
-  background:
-    repeating-linear-gradient(0deg, rgba(217, 210, 190, 0.018) 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse at 58% 22%, rgba(74, 90, 58, 0.18), transparent 32%),
-    radial-gradient(ellipse at center, transparent 28%, rgba(0, 0, 0, 0.66) 100%);
-}
+.lumenn-notify-manager[data-theme="fantasy"] .lm-manager::after,
 .lumenn-notify-manager[data-theme="horror"] .lm-manager::after {
-  border-color: rgba(217, 210, 190, 0.18);
-  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.68);
+  inset: 9px;
+  background: none;
+  border: 1px solid var(--lm-manager-accent-line);
 }
 .lumenn-notify-manager .lm-sidebar,
 .lumenn-notify-manager .lm-main {
   position: relative;
   z-index: 1;
+  min-width: 0;
+  min-height: 0;
 }
+
+/* Controles base. :where() deixa a especificidade baixa para que abas, itens
+   da lista e o botão Enviar se especializem sem disputa. */
+.lumenn-notify-manager :where(.lm-manager button) {
+  --lm-manager-cut: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--lm-manager-accent-2) 10%, var(--lm-manager-panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-manager-accent-2) 55%, transparent);
+  clip-path: polygon(0 0, calc(100% - var(--lm-manager-cut)) 0, 100% var(--lm-manager-cut), 100% 100%, var(--lm-manager-cut) 100%, 0 calc(100% - var(--lm-manager-cut)));
+  color: var(--lm-manager-text);
+  font-family: var(--lm-manager-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.lumenn-notify-manager :where(.lm-manager button:hover:not(:disabled)) {
+  background: color-mix(in srgb, var(--lm-manager-accent-2) 22%, var(--lm-manager-panel));
+  box-shadow: inset 0 0 0 1px var(--lm-manager-accent-2);
+}
+.lumenn-notify-manager :where(.lm-manager button:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lumenn-notify-manager :where(.lm-manager button i) {
+  font-size: 13px;
+  line-height: 1;
+}
+.lumenn-notify-manager :where(.lm-manager) :is(input:not([type="checkbox"]), select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--lm-manager-line);
+  border-bottom-color: color-mix(in srgb, var(--lm-manager-accent-2) 60%, var(--lm-manager-line));
+  border-radius: 0;
+  background: var(--lm-manager-input);
+  box-shadow: none;
+  color: var(--lm-manager-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.lumenn-notify-manager :where(.lm-manager) textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.lumenn-notify-manager :where(.lm-manager) select[multiple] {
+  min-height: 200px;
+  padding: 4px;
+}
+.lumenn-notify-manager :where(.lm-manager) select option {
+  background: var(--lm-manager-panel);
+  color: var(--lm-manager-text);
+}
+.lumenn-notify-manager :where(.lm-manager) select[multiple] option {
+  padding: 8px 12px;
+}
+.lumenn-notify-manager :where(.lm-manager) select[multiple] option:checked {
+  background: linear-gradient(var(--lm-manager-accent-soft), var(--lm-manager-accent-soft)), var(--lm-manager-panel);
+  box-shadow: inset 3px 0 0 var(--lm-manager-accent);
+  color: var(--lm-manager-text);
+}
+.lumenn-notify-manager :where(.lm-manager) ::placeholder {
+  color: var(--lm-manager-dim);
+  opacity: 1;
+}
+
+/* Barra lateral: abas, busca e lista */
 .lumenn-notify-manager .lm-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 12px;
+  padding: 16px 12px;
+  overflow: hidden;
   border-right: 1px solid var(--lm-manager-line);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--lm-manager-accent) 18%, var(--lm-manager-panel)), var(--lm-manager-sidebar) 48%),
-    var(--lm-manager-sidebar);
-  box-shadow: inset -1px 0 rgba(255, 255, 255, 0.035);
-  min-height: 0;
+  background: var(--lm-manager-sidebar);
 }
-.lumenn-notify-manager .lm-sidebar-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.lumenn-notify-manager .lm-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.lumenn-notify-manager .lm-tab {
+  min-width: 0;
+  gap: 6px;
+  padding: 8px 6px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lm-manager-line);
+  color: var(--lm-manager-dim);
+}
+.lumenn-notify-manager .lm-tab:hover:not(.active) {
+  background: var(--lm-manager-hover);
   color: var(--lm-manager-text);
-  font-family: var(--lm-manager-font-display, var(--lm-font-display, sans-serif));
-  font-size: 12px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
-.lumenn-notify-manager .lm-sidebar-heading b {
+.lumenn-notify-manager .lm-tab.active {
+  background: var(--lm-manager-accent);
+  box-shadow: none;
+  color: var(--lm-manager-on-accent);
+}
+.lumenn-notify-manager .lm-count {
   min-width: 24px;
-  padding: 2px 6px;
-  border: 1px solid var(--lm-manager-accent-line);
-  background: var(--lm-manager-accent-soft);
-  color: var(--lm-manager-accent);
-  font-family: var(--lm-font-mono, monospace);
-  font-size: 10px;
+  padding: 0 4px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
   text-align: center;
 }
 .lumenn-notify-manager .lm-search-wrap {
   position: relative;
-  display: flex;
-  align-items: center;
 }
-.lumenn-notify-manager .lm-search-wrap i {
+.lumenn-notify-manager .lm-search-wrap > i {
   position: absolute;
-  left: 10px;
-  color: var(--lm-manager-dim);
-  font-size: 12px;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--lm-manager-accent-2);
+  font-size: 13px;
+  pointer-events: none;
 }
 .lumenn-notify-manager #lm-search {
-  width: 100%;
-  min-height: 38px;
-  padding: 7px 10px 7px 30px;
-  background: var(--lm-manager-panel);
-  border: 1px solid var(--lm-manager-line);
-  color: var(--lm-manager-text);
-  font-size: 14px;
-  border-radius: 3px;
+  padding-left: 36px;
 }
-.lumenn-notify-manager #lm-search:focus {
-  outline: none;
-  border-color: var(--lm-manager-accent);
-  box-shadow: 0 0 0 3px var(--lm-manager-focus);
-}
-.lumenn-notify-manager .lm-tabs {
-  display: flex;
-  gap: 4px;
-}
-.lumenn-notify-manager .lm-tab {
-  flex: 1;
-  min-height: 38px;
-  padding: 6px 8px;
-  background: transparent;
-  border: 1px solid var(--lm-manager-line);
+.lumenn-notify-manager .lm-search-count {
+  margin: 0;
   color: var(--lm-manager-dim);
+  font-family: var(--lm-manager-font-mono);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  border-radius: 2px;
 }
-.lumenn-notify-manager .lm-tab.active {
-  color: var(--lm-manager-accent);
-  border-color: var(--lm-manager-accent);
-  background: var(--lm-manager-accent-soft);
+.lumenn-notify-manager .lm-search-count:empty {
+  display: none;
 }
 .lumenn-notify-manager .lm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
   list-style: none;
+}
+.lumenn-notify-manager .lm-list > li {
   margin: 0;
   padding: 0;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-}
-.lumenn-notify-manager .lm-list li {
-  margin: 0 0 4px;
 }
 .lumenn-notify-manager .lm-profile {
-  display: flex;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 10px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid transparent;
-  border-radius: 3px;
+  min-height: 48px;
+  padding: 8px 12px 8px 12px;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
   color: var(--lm-manager-text);
-  font-size: 14px;
+  font-family: var(--lm-manager-font-ui);
+  font-weight: 400;
+  letter-spacing: 0;
   text-align: left;
-  cursor: pointer;
+  text-transform: none;
 }
-.lumenn-notify-manager .lm-profile:hover {
-  border-color: var(--lm-manager-line);
+.lumenn-notify-manager .lm-profile:hover:not(.active) {
+  background: var(--lm-manager-hover);
+  box-shadow: inset 2px 0 0 var(--lm-manager-accent-2);
 }
 .lumenn-notify-manager .lm-profile.active {
-  border-color: var(--lm-manager-accent);
-  background: linear-gradient(90deg, var(--lm-manager-accent-soft), transparent);
-  box-shadow: inset 3px 0 var(--lm-manager-accent);
+  background: color-mix(in srgb, var(--lm-manager-accent) 12%, var(--lm-manager-panel));
+  box-shadow: inset 4px 0 0 var(--lm-manager-accent);
 }
-.lumenn-notify-manager .lm-profile i {
-  width: 16px;
+.lumenn-notify-manager .lm-profile > i {
+  color: var(--lm-manager-accent-2);
+  font-size: 14px;
   text-align: center;
-  color: var(--lm-manager-accent);
-  font-size: 12px;
 }
-.lumenn-notify-manager .lm-profile-name {
-  flex: 1;
-  white-space: nowrap;
+.lumenn-notify-manager .lm-profile.active > i {
+  color: var(--lm-manager-accent);
+}
+.lumenn-notify-manager .lm-profile-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lumenn-notify-manager .lm-profile-name,
+.lumenn-notify-manager .lm-profile-type {
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
-.lumenn-notify-manager .lm-badge {
-  padding: 1px 6px;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.lumenn-notify-manager .lm-profile-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.lumenn-notify-manager .lm-profile-type {
   color: var(--lm-manager-dim);
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 2px;
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+}
+.lumenn-notify-manager .lm-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+}
+.lumenn-notify-manager .lm-badge > i {
+  font-size: 11px;
 }
 .lumenn-notify-manager .lm-badge-native {
   color: var(--lm-manager-warning);
-  background: color-mix(in srgb, var(--lm-manager-warning) 12%, transparent);
 }
 .lumenn-notify-manager .lm-empty {
-  padding: 14px;
+  margin: 0;
+  padding: 12px;
   color: var(--lm-manager-dim);
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
 }
+
+/* Área principal: cabeçalho, barra de ações e corpo */
 .lumenn-notify-manager .lm-main {
+  container: lm-console / inline-size;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-  background:
-    radial-gradient(700px 360px at 92% 0%, var(--lm-manager-accent-soft), transparent 68%),
-    linear-gradient(135deg, color-mix(in srgb, var(--lm-manager-bg) 74%, transparent), color-mix(in srgb, var(--lm-manager-panel) 82%, transparent));
+  /* Larga: o corpo preenche e nada rola aqui. Compacta: a coluna inteira rola
+     (cabeçalho, ferramentas e corpo) e o envio fica preso ao pé. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lm-manager-line) transparent;
 }
 .lumenn-notify-manager .lm-command-header {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
-  padding: 18px 16px 14px;
-  border-bottom: 1px solid var(--lm-manager-line);
-  background: linear-gradient(110deg, var(--lm-manager-accent-soft), transparent 54%);
-}
-.lumenn-notify-manager .lm-kicker,
-.lumenn-notify-manager .lm-online,
-.lumenn-notify-manager .lm-field-heading small {
-  color: var(--lm-manager-dim);
-  font-family: var(--lm-font-mono, monospace);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.lumenn-notify-manager .lm-command-header h1 {
-  margin: 5px 0 0;
-  color: var(--lm-manager-text);
-  font-family: var(--lm-font-display, sans-serif);
-  font-size: clamp(24px, 3vw, 32px);
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-  text-shadow: var(--lm-manager-title-shadow);
-}
-.lumenn-notify-manager .lm-profile-context {
-  display: block;
-  margin-top: 7px;
-  color: var(--lm-manager-accent);
-  font-size: 14px;
-  line-height: 1.4;
-}
-.lumenn-notify-manager .lm-online {
-  color: var(--lm-manager-accent);
-  white-space: nowrap;
-}
-.lumenn-notify-manager .lm-online i {
-  margin-right: 5px;
-  font-size: 7px;
-}
-.lumenn-notify-manager .lm-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--lm-manager-line);
-  background: color-mix(in srgb, var(--lm-manager-panel) 92%, transparent);
-  backdrop-filter: blur(10px);
-}
-.lumenn-notify-manager .lm-toolbar button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--lm-manager-line);
-  min-height: 42px;
-  border-radius: var(--lm-manager-radius);
-  color: var(--lm-manager-text);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 220ms cubic-bezier(0.32, 0.72, 0, 1), background 220ms cubic-bezier(0.32, 0.72, 0, 1), transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.lumenn-notify-manager .lm-toolbar button:hover:not(:disabled) {
-  background: var(--lm-manager-accent-soft);
-  transform: translateY(-1px);
-}
-.lumenn-notify-manager .lm-toolbar button:hover:not(:disabled) {
-  border-color: var(--lm-manager-accent);
-  color: var(--lm-manager-accent);
-}
-.lumenn-notify-manager .lm-toolbar button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.lumenn-notify-manager .lm-toolbar .lm-primary {
-  background: linear-gradient(135deg, var(--lm-manager-accent-soft), color-mix(in srgb, var(--lm-manager-accent-2) 30%, transparent));
-  border-color: var(--lm-manager-accent);
-  color: var(--lm-manager-text);
-  font-weight: 600;
-}
-.lumenn-notify-manager .lm-spacer {
-  flex: 1;
-}
-.lumenn-notify-manager .lm-edit-note {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--lm-manager-line);
-  background: color-mix(in srgb, var(--lm-manager-warning) 10%, var(--lm-manager-bg));
-  color: var(--lm-manager-warning);
-  font-size: 13px;
-  line-height: 1.35;
-}
-.lumenn-notify-manager .lm-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 42%);
   gap: 16px;
-  padding: 14px 16px 24px;
-  overflow-y: auto;
-  min-height: 0;
-  scrollbar-gutter: stable;
-  scroll-padding-top: 56px;
-  background: linear-gradient(90deg, rgba(4, 10, 19, 0.12), transparent 26%, rgba(4, 10, 19, 0.2));
+  padding: 16px 24px 12px;
 }
-.lumenn-notify-manager .lm-body::-webkit-scrollbar,
-.lumenn-notify-manager .lm-list::-webkit-scrollbar {
-  width: 8px;
-}
-.lumenn-notify-manager .lm-body::-webkit-scrollbar-thumb,
-.lumenn-notify-manager .lm-list::-webkit-scrollbar-thumb {
-  background: var(--lm-manager-accent-line);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-.lumenn-notify-manager .lm-body-groups {
-  grid-template-columns: 1fr;
-}
-.lumenn-notify-manager .lm-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.lumenn-notify-manager .lm-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.lumenn-notify-manager .lm-full {
-  grid-column: 1 / -1;
-}
-.lumenn-notify-manager .lm-editor label,
-.lumenn-notify-manager .lm-send label {
+.lumenn-notify-manager .lm-heading {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.055em;
+  min-width: 0;
+}
+.lumenn-notify-manager .lm-command-header h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--lm-manager-accent);
+  font-family: var(--lm-manager-font-display, sans-serif);
+  font-size: clamp(28px, 5cqi, 44px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--lm-manager-dim);
+  text-shadow: var(--lm-manager-title-shadow);
+  overflow-wrap: anywhere;
 }
-.lumenn-notify-manager .lm-editor input,
-.lumenn-notify-manager .lm-editor select,
-.lumenn-notify-manager .lm-editor textarea,
-.lumenn-notify-manager .lm-send input,
-.lumenn-notify-manager .lm-send select {
-  width: 100%;
-  padding: 7px 9px;
-  min-height: 42px;
-  background: color-mix(in srgb, var(--lm-manager-bg) 92%, black);
-  border: 1px solid var(--lm-manager-line);
-  border-radius: 3px;
-  color: var(--lm-manager-text);
-  font-family: var(--lm-font-ui, sans-serif);
+.lumenn-notify-manager .lm-header-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 72ch;
+  margin: 0;
+  color: var(--lm-manager-dim);
   font-size: 15px;
-  line-height: 1.35;
 }
-.lumenn-notify-manager .lm-editor textarea {
-  resize: vertical;
-  min-height: 78px;
-}
-.lumenn-notify-manager .lm-editor select[multiple] {
-  min-height: 190px;
-  padding: 6px;
-}
-.lumenn-notify-manager .lm-editor select[multiple] option {
-  padding: 8px 10px;
-}
-.lumenn-notify-manager .lm-field-help {
-  color: var(--lm-manager-dim);
+.lumenn-notify-manager .lm-header-meta > i,
+.lumenn-notify-manager .lm-theme-chip > i {
+  flex: none;
+  color: var(--lm-manager-accent-2);
   font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.35;
-  text-transform: none;
 }
-.lumenn-notify-manager .lm-editor input:focus,
-.lumenn-notify-manager .lm-editor select:focus,
-.lumenn-notify-manager .lm-editor textarea:focus {
-  outline: none;
-  border-color: var(--lm-manager-accent);
-  box-shadow: 0 0 0 3px var(--lm-manager-focus);
-}
-.lumenn-notify-manager .lm-check {
-  flex-direction: row !important;
+.lumenn-notify-manager .lm-theme-chip {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  font-size: 13px !important;
-  color: var(--lm-manager-text) !important;
+  flex: none;
+  padding: 4px 12px;
+  border: 1px solid var(--lm-manager-line);
+  background: var(--lm-manager-sidebar);
+  color: var(--lm-manager-dim);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.lumenn-notify-manager .lm-check input {
-  width: auto;
-}
-.lumenn-notify-manager .lm-send {
+.lumenn-notify-manager .lm-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--lm-manager-line);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 24px;
+  border-block: 1px solid var(--lm-manager-line);
+  background: color-mix(in srgb, var(--lm-manager-sidebar) 85%, transparent);
 }
-.lumenn-notify-manager .lm-send label {
-  min-width: 140px;
-  flex: 1;
+.lumenn-notify-manager .lm-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.lumenn-notify-manager .lm-error {
-  padding: 8px 10px;
-  background: var(--lm-manager-error-soft);
-  border: 1px solid color-mix(in srgb, var(--lm-manager-error) 50%, transparent);
-  border-radius: 3px;
+/* Salvar pendente é o único amarelo da barra: o resto fica em ciano. */
+.lumenn-notify-manager .lm-save[data-dirty="true"]:not(:disabled) {
+  background: var(--lm-manager-accent);
+  box-shadow: none;
+  color: var(--lm-manager-on-accent);
+}
+.lumenn-notify-manager .lm-save[data-dirty="true"]:not(:disabled):hover {
+  background: color-mix(in srgb, var(--lm-manager-accent) 82%, white);
+}
+.lumenn-notify-manager .lm-strong {
+  background: color-mix(in srgb, var(--lm-manager-accent-2) 24%, var(--lm-manager-panel));
+  box-shadow: inset 0 0 0 2px var(--lm-manager-accent-2);
+}
+.lumenn-notify-manager .lm-danger {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-manager-error) 60%, transparent);
   color: var(--lm-manager-error);
-  font-size: 12px;
 }
-.lumenn-notify-manager .lm-preview {
-  position: sticky;
-  top: 0;
-  align-self: start;
+.lumenn-notify-manager .lm-danger:hover:not(:disabled) {
+  background: var(--lm-manager-error-soft);
+  box-shadow: inset 0 0 0 1px var(--lm-manager-error);
 }
-.lumenn-notify-manager .lm-preview-label {
-  margin-bottom: 8px;
-  font-size: 12px;
+
+/* Corpo: editor à esquerda; prévia e entrega à direita, com o envio no pé */
+.lumenn-notify-manager .lm-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 42%);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "editor dispatch"
+    "editor sendbar";
+  gap: 12px 16px;
+  min-height: 0;
+  padding: 16px 24px 24px;
+}
+.lumenn-notify-manager .lm-body-groups {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "editor dispatch";
+}
+.lumenn-notify-manager .lm-editor {
+  --lm-manager-cut: 18px;
+  container: lm-editor / inline-size;
+  grid-area: editor;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px 16px 16px;
+  overflow-y: auto;
+  background: var(--lm-manager-panel);
+  clip-path: polygon(0 0, calc(100% - var(--lm-manager-cut)) 0, 100% var(--lm-manager-cut), 100% 100%, var(--lm-manager-cut) 100%, 0 calc(100% - var(--lm-manager-cut)));
+}
+.lumenn-notify-manager .lm-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--lm-manager-line);
+  border-radius: 0;
+}
+.lumenn-notify-manager .lm-fieldset > legend {
+  margin: 0;
+  padding: 0 12px 0 0;
+  border: 0;
+  color: var(--lm-manager-accent-2);
+  font-family: var(--lm-manager-font-display, sans-serif);
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--lm-manager-dim);
 }
-.lumenn-notify-manager .lm-preview-box {
+/* O "//" é decoração: o texto alternativo vazio impede que o leitor de tela o leia. */
+.lumenn-notify-manager .lm-fieldset > legend::before {
+  content: "// " / "";
+  color: var(--lm-manager-accent);
+}
+.lumenn-notify-manager .lm-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 8px;
+}
+.lumenn-notify-manager .lm-span {
+  grid-column: 1 / -1;
+}
+.lumenn-notify-manager .lm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lumenn-notify-manager .lm-field > label {
+  color: var(--lm-manager-dim);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lumenn-notify-manager .lm-field-help {
+  color: var(--lm-manager-dim);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.lumenn-notify-manager .lm-field > .lm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  color: var(--lm-manager-text);
+  font-family: var(--lm-manager-font-ui);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.lumenn-notify-manager .lm-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--lm-manager-accent);
+}
+.lumenn-notify-manager .lm-input-icon {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 8px;
+}
+.lumenn-notify-manager .lm-icon-preview {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
   border: 1px solid var(--lm-manager-line);
-  border-radius: 0;
-  padding: 18px 12px;
-  min-height: 240px;
+  background: var(--lm-manager-sidebar);
+  color: var(--lm-manager-accent);
+  font-size: 16px;
+}
+
+/* Prévia e entrega */
+.lumenn-notify-manager .lm-dispatch {
+  grid-area: dispatch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Sem isto os blocos encolhem e o texto da faixa vaza sobre a prévia. */
+.lumenn-notify-manager .lm-dispatch > * {
+  flex: none;
+}
+.lumenn-notify-manager .lm-status-strip {
+  --lm-status-color: var(--lm-manager-dim);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--lm-manager-line);
+  border-left: 4px solid var(--lm-status-color);
+  background: var(--lm-manager-sidebar);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 14px;
+}
+.lumenn-notify-manager .lm-status-strip[data-state="saved"] {
+  --lm-status-color: var(--lm-manager-success);
+}
+.lumenn-notify-manager .lm-status-strip[data-state="dirty"],
+.lumenn-notify-manager .lm-status-strip[data-state="oneoff"] {
+  --lm-status-color: var(--lm-manager-warning);
+}
+.lumenn-notify-manager .lm-status-strip[data-state="native"] {
+  --lm-status-color: var(--lm-manager-accent-2);
+}
+.lumenn-notify-manager .lm-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--lm-status-color);
+}
+.lumenn-notify-manager .lm-status-label {
+  color: var(--lm-status-color);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lumenn-notify-manager .lm-status-route {
+  min-width: 0;
+  margin-left: auto;
+  color: var(--lm-manager-dim);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.lumenn-notify-manager .lm-preview {
+  min-width: 0;
+}
+/* Prévia: mesa escura com colchetes ciano nos cantos e rótulo em mono. */
+.lumenn-notify-manager .lm-preview-box {
+  position: relative;
+  min-height: 160px;
+  padding: 32px 16px 16px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 0, var(--lm-manager-accent-soft), transparent 55%),
-    color-mix(in srgb, var(--lm-manager-panel) 84%, transparent);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05), 0 12px 30px rgba(0, 0, 0, 0.18);
+    repeating-linear-gradient(0deg, var(--lm-manager-grid) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 0, var(--lm-manager-accent-soft), transparent 60%),
+    var(--lm-manager-sidebar);
+}
+.lumenn-notify-manager .lm-preview-box::before {
+  content: "Prévia" / "";
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  color: var(--lm-manager-accent-2);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lumenn-notify-manager .lm-preview-box::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) top left / 14px 1px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) top left / 1px 14px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) top right / 14px 1px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) top right / 1px 14px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) bottom left / 14px 1px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) bottom left / 1px 14px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) bottom right / 14px 1px no-repeat,
+    linear-gradient(var(--lm-manager-accent-2), var(--lm-manager-accent-2)) bottom right / 1px 14px no-repeat;
 }
 .lumenn-notify-manager .lm-preview-box > .ln-message {
   /* A prévia mostra o que o jogador vê no chat, não o cartão de overlay. */
   max-width: 512px;
 }
-
-.lumenn-notify-manager .lm-preview {
-  padding-top: 4px;
+.lumenn-notify-manager .lm-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 108px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--lm-manager-line);
+  background: var(--lm-manager-sidebar);
+}
+.lumenn-notify-manager .lm-summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--lm-manager-accent-2);
+}
+.lumenn-notify-manager .lm-summary dt {
+  margin: 0;
+  color: var(--lm-manager-dim);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lumenn-notify-manager .lm-summary dd {
+  margin: 0;
+  color: var(--lm-manager-text);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.lumenn-notify-manager .lm-summary dd small {
+  display: block;
+  color: var(--lm-manager-dim);
+  font-size: 14px;
+  font-weight: 400;
+}
+.lumenn-notify-manager .lm-warnings,
+.lumenn-notify-manager .lm-members {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lumenn-notify-manager .lm-warnings:empty {
+  display: none;
+}
+.lumenn-notify-manager .lm-warning,
+.lumenn-notify-manager .lm-error {
+  --lm-level: var(--lm-manager-accent-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--lm-manager-line);
+  border-left: 4px solid var(--lm-level);
+  background: color-mix(in srgb, var(--lm-level) 8%, var(--lm-manager-sidebar));
+  color: var(--lm-manager-text);
+  font-size: 15px;
+}
+.lumenn-notify-manager .lm-warning[data-level="warn"] {
+  --lm-level: var(--lm-manager-warning);
+}
+.lumenn-notify-manager .lm-warning[data-level="error"],
+.lumenn-notify-manager .lm-error {
+  --lm-level: var(--lm-manager-error);
+}
+.lumenn-notify-manager .lm-warning > i,
+.lumenn-notify-manager .lm-error > i {
+  flex: none;
+  margin-top: 4px;
+  color: var(--lm-level);
+  font-size: 13px;
+}
+.lumenn-notify-manager .lm-section-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--lm-manager-accent-2);
+  font-family: var(--lm-manager-font-display, sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lumenn-notify-manager .lm-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--lm-manager-line);
+  background: var(--lm-manager-sidebar);
+}
+.lumenn-notify-manager .lm-member > i {
+  width: 16px;
+  color: var(--lm-manager-accent-2);
+  text-align: center;
+}
+.lumenn-notify-manager .lm-member-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lumenn-notify-manager .lm-member-status {
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  color: var(--lm-manager-dim);
+  font-family: var(--lm-manager-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0.04em;
+}
+.lumenn-notify-manager .lm-member-status[data-status="online"] {
+  color: var(--lm-manager-success);
+}
+.lumenn-notify-manager .lm-member-empty {
+  border-style: dashed;
+  color: var(--lm-manager-dim);
+}
+.lumenn-notify-manager .lm-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--lm-manager-dim);
+  font-size: 14px;
+}
+.lumenn-notify-manager .lm-note > i {
+  flex: none;
+  margin-top: 4px;
+  color: var(--lm-manager-accent-2);
 }
 
-.lumenn-notify-manager button:focus-visible,
-.lumenn-notify-manager input:focus-visible,
-.lumenn-notify-manager select:focus-visible,
-.lumenn-notify-manager textarea:focus-visible {
-  outline: 2px solid var(--lm-manager-accent);
+/* Envio: destino ao lado do botão primário, sempre visível no pé */
+.lumenn-notify-manager .lm-send-bar {
+  --lm-manager-cut: 18px;
+  grid-area: sendbar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--lm-manager-panel);
+  box-shadow: inset 0 2px 0 var(--lm-manager-accent);
+  clip-path: polygon(0 0, calc(100% - var(--lm-manager-cut)) 0, 100% var(--lm-manager-cut), 100% 100%, var(--lm-manager-cut) 100%, 0 calc(100% - var(--lm-manager-cut)));
+}
+.lumenn-notify-manager .lm-send-fields {
+  display: flex;
+  flex: 999 1 280px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.lumenn-notify-manager .lm-send-fields > .lm-field {
+  flex: 1 1 140px;
+}
+.lumenn-notify-manager .lm-primary {
+  --lm-manager-cut: 14px;
+  flex: 1 1 200px;
+  flex-wrap: wrap;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 20px;
+  background: var(--lm-manager-accent);
+  box-shadow: none;
+  color: var(--lm-manager-on-accent);
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lumenn-notify-manager .lm-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lm-manager-accent) 82%, white);
+  box-shadow: none;
+}
+.lumenn-notify-manager .lm-primary:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lm-manager-line);
+  color: var(--lm-manager-dim);
+  opacity: 1;
+}
+.lumenn-notify-manager .lm-send-target {
+  min-width: 0;
+  font-family: var(--lm-manager-font-ui);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lumenn-notify-manager .lm-send-target:empty {
+  display: none;
+}
+
+/* Foco, utilitários e rolagem. Em controles com canto cortado o contorno vai
+   para dentro (offset negativo), senão o clip-path o esconderia. */
+.lumenn-notify-manager .lm-manager :focus-visible {
+  outline: 2px solid var(--lm-manager-accent-2);
   outline-offset: 2px;
+}
+.lumenn-notify-manager .lm-manager :is(button, .lm-editor):focus-visible {
+  outline-offset: -4px;
+}
+.lumenn-notify-manager .lm-manager .lm-primary:focus-visible {
+  outline-color: var(--lm-manager-on-accent);
+}
+.lumenn-notify-manager .lm-manager :is(input, select, textarea):focus-visible {
+  border-color: var(--lm-manager-accent-2);
+  outline-offset: 0;
+}
+.lumenn-notify-manager .lm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.lumenn-notify-manager .lm-manager :is(.lm-list, .lm-editor, .lm-dispatch, .lm-body) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--lm-manager-line) transparent;
+}
+/* `hidden` perde para display de autor (flex/grid) sem esta regra. */
+.lumenn-notify-manager .lm-manager [hidden] {
+  display: none !important;
 }
 
 /* Performance budget: light mode keeps up to ten overlays readable without
@@ -927,88 +1361,93 @@
 .ln-overlay[data-lm-light="true"] .ln-frame::after,
 .lumenn-notify-manager[data-light="true"] .lm-manager::before,
 .lumenn-notify-manager[data-light="true"] .lm-manager::after,
+.lumenn-notify-manager[data-light="true"] .lm-preview-box::after,
 .lumenn-notify-manager[data-light="true"] .ln-frame::before,
 .lumenn-notify-manager[data-light="true"] .ln-frame::after {
   display: none;
 }
 
-@media (max-width: 760px) {
-  .lumenn-notify-manager .lm-manager,
-  .lumenn-notify-manager .lm-body {
-    grid-template-columns: 1fr;
+/* Responsivo por contêiner nomeado. Nunca usar query sem nome aqui: ela
+   pegaria o contêiner mais próximo, e o cartão .ln-message também é um. */
+@container lm-window (max-width: 1040px) {
+  .lumenn-notify-manager .lm-manager {
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+}
+@container lm-window (max-width: 640px) {
+  .lumenn-notify-manager .lm-manager {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .lumenn-notify-manager .lm-sidebar {
-    max-height: 218px;
+    max-height: 176px;
+    padding: 12px;
     border-right: 0;
     border-bottom: 1px solid var(--lm-manager-line);
   }
-  .lumenn-notify-manager .lm-preview {
-    position: static;
-  }
-  .lumenn-notify-manager .lm-command-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .lumenn-notify-manager .lm-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
     align-content: start;
-    gap: 4px;
-  }
-  .lumenn-notify-manager .lm-list li {
-    margin: 0;
-  }
-  .lumenn-notify-manager .lm-profile {
-    min-height: 40px;
-    padding: 8px;
-  }
-  .lumenn-notify-manager .lm-body {
-    padding: 12px 12px 20px;
-  }
-  .lumenn-notify-manager .lm-preview {
-    order: -1;
   }
 }
-
-@media (min-width: 761px) and (max-width: 1040px) {
-  .lumenn-notify-manager .lm-manager {
-    grid-template-columns: 230px minmax(0, 1fr);
-  }
-  .lumenn-notify-manager .lm-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lumenn-notify-manager .lm-preview {
-    position: static;
-    order: -1;
-  }
-}
-
-@media (max-width: 520px) {
-  .lumenn-notify-manager {
-    width: calc(100vw - 12px) !important;
-    height: calc(100vh - 12px) !important;
-    max-width: calc(100vw - 12px);
-    max-height: calc(100vh - 12px);
-  }
-  .lumenn-notify-manager .lm-sidebar {
-    padding: 10px;
-  }
-  .lumenn-notify-manager .lm-list {
-    grid-template-columns: 1fr;
-  }
-  .lumenn-notify-manager .lm-grid {
-    grid-template-columns: 1fr;
+@container lm-console (max-width: 760px) {
+  .lumenn-notify-manager .lm-command-header {
+    flex-wrap: wrap;
+    padding: 12px 16px 8px;
   }
   .lumenn-notify-manager .lm-toolbar {
-    padding: 10px;
+    gap: 4px 8px;
+    padding: 8px 16px;
+  }
+  .lumenn-notify-manager .lm-toolbar-group {
+    gap: 4px;
   }
   .lumenn-notify-manager .lm-toolbar button {
-    flex: 1 1 135px;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 14px;
   }
-  .lumenn-notify-manager .lm-command-header,
+  /* Empilha: prévia e resumo no topo, editor, e o envio preso ao pé. */
   .lumenn-notify-manager .lm-body {
-    padding-left: 12px;
-    padding-right: 12px;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 16px 0;
+    overflow: visible;
+  }
+  .lumenn-notify-manager .lm-send-fields {
+    flex: 1 1 140px;
+  }
+  .lumenn-notify-manager .lm-primary {
+    flex: 1 1 160px;
+    min-height: 48px;
+    padding: 8px 12px;
+    font-size: 20px;
+  }
+  .lumenn-notify-manager .lm-body-groups {
+    padding-bottom: 16px;
+  }
+  .lumenn-notify-manager .lm-editor,
+  .lumenn-notify-manager .lm-dispatch {
+    flex: none;
+    overflow: visible;
+  }
+  .lumenn-notify-manager .lm-dispatch {
+    order: -1;
+  }
+  .lumenn-notify-manager .lm-send-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    clip-path: none;
+  }
+}
+@container lm-editor (max-width: 440px) {
+  .lumenn-notify-manager .lm-fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

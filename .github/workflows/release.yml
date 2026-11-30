@@ -22,7 +22,7 @@ jobs:
           node-version: '24'
 
       - name: Check syntax
-        run: node --check scripts/lumenn-notify.js && node --check scripts/lumenn-notify-manager.js && node --check macros/sls-open-manager.js
+        run: node --check scripts/lumenn-notify.js && node --check scripts/lumenn-notify-manager.js && node --check scripts/lumenn-journal.js && node --check macros/sls-open-manager.js
 
       - name: Static checks
         run: node tests/static-check.mjs

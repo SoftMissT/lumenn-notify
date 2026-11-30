@@ -54,6 +54,7 @@ console.log("\n[sintaxe .js]");
 for (const f of [
   "scripts/lumenn-notify.js",
   "scripts/lumenn-notify-manager.js",
+  "scripts/lumenn-journal.js",
   "macros/sls-open-manager.js",
 ]) {
   try {
@@ -143,6 +144,48 @@ else bad("cartão responde à própria largura", "container queries ausentes");
 if (coreCss.includes(".chat-message.lumenn-chat-message .ln-message"))
   ok("ChatLog limita a largura do cartão");
 else bad("ChatLog limita a largura do cartão", "sem teto de largura no log");
+
+console.log("\n[HUD]");
+const managerJs = read("scripts/lumenn-notify-manager.js") ?? "";
+const rootStart = coreCss.indexOf(".lumenn-notify-manager {");
+const rootBlock = rootStart < 0 ? "" : coreCss.slice(rootStart, coreCss.indexOf("}", rootStart));
+if (rootBlock && !/(^|[\s;{])(width|height)\s*:[^;]*!important/.test(rootBlock)) ok("janela do gerenciador redimensionável (sem !important no tamanho)");
+else bad("janela do gerenciador redimensionável", "width/height com !important travam a alça de redimensionar");
+for (const name of ["lm-window", "lm-console", "lm-editor"]) {
+  if (coreCss.includes(`container: ${name} / inline-size`) && coreCss.includes(`@container ${name} (`)) ok(`layout responde ao contêiner ${name}`);
+  else bad(`layout responde ao contêiner ${name}`, "contêiner nomeado ou query ausente");
+}
+const managerCss = coreCss.slice(coreCss.indexOf("/* ---------- Gerenciador"), coreCss.indexOf("/* Chat: cartões"));
+if (!/@container\s*\(/.test(managerCss)) ok("gerenciador só usa container queries nomeadas");
+else bad("gerenciador só usa container queries nomeadas", "query sem nome pegaria o contêiner do cartão .ln-message");
+if (!/@media\s*\((max|min)-width/.test(managerCss)) ok("gerenciador não depende da largura da tela");
+else bad("gerenciador não depende da largura da tela", "@media por viewport no bloco do gerenciador");
+for (const sel of [".lm-status-strip", ".lm-summary", ".lm-warning", ".lm-send-bar", ".lm-sr-only", ":focus-visible", ".lm-manager [hidden]"]) {
+  if (managerCss.includes(sel)) ok(`CSS define ${sel}`);
+  else bad(`CSS define ${sel}`, "seletor ausente no bloco do gerenciador");
+}
+// A HUD usa caixa alta como linguagem de exibição (referência SAO / King's Avatar),
+// mas só em botões, títulos e rótulos curtos. Texto que se lê ou se edita não pode.
+const uppercaseRules = [...managerCss.matchAll(/([^{}]+)\{[^{}]*text-transform:\s*uppercase[^{}]*\}/g)].map((m) => m[1].trim());
+const readable = uppercaseRules.filter((sel) => /(^|[\s,])(input|textarea|select)\b|lm-field-help|lm-summary dd|lm-warning|lm-error|lm-empty|lm-header-meta|lm-profile-name|lm-note/.test(sel));
+if (readable.length) bad("caixa alta só em rótulos de exibição", readable.join(" | "));
+else ok(`caixa alta só em rótulos de exibição (${uppercaseRules.length} regras)`);
+if (uppercaseRules.length > 14) bad("caixa alta sem exagero", `${uppercaseRules.length} regras com uppercase (máx. 14)`);
+if (/animation\s*:/.test(managerCss)) bad("HUD sem animação de entrada", "animation declarada no gerenciador");
+else ok("HUD sem animação de entrada");
+const weights = new Set([...managerCss.matchAll(/font-weight:\s*(\d+)/g)].map((m) => m[1]));
+if (weights.size <= 3) ok(`HUD usa ${weights.size} pesos de fonte (${[...weights].sort().join("/")})`);
+else bad("HUD usa no máximo 3 pesos", [...weights].join(", "));
+for (const theme of themes) {
+  const block = coreCss.match(new RegExp(`\\.lumenn-notify-manager\\[data-theme="${theme}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+  const missing = ["success", "warning", "error", "on-accent"].filter((t) => !block.includes(`--lm-manager-${t}:`));
+  if (!missing.length) ok(`tema ${theme} controla os estados da HUD`);
+  else bad(`tema ${theme} controla os estados da HUD`, `faltam ${missing.join(", ")}`);
+}
+for (const action of ["selectProfile", "selectGroup", "newProfile", "newGroup", "duplicateProfile", "saveProfile", "deleteProfile", "useProfile", "importProfiles", "exportProfiles", "saveGroup", "deleteGroup"]) {
+  if (managerJs.includes(`data-action="${action}"`) && new RegExp(`\\b${action}\\s*:`).test(managerJs)) ok(`ação ${action} no markup e no mapa`);
+  else bad(`ação ${action} no markup e no mapa`, "data-action ou handler ausente");
+}
 
 if (failed) {
   console.error(`\nFAIL · ${failed} check(s) falharam`);

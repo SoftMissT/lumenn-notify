@@ -1,76 +1,138 @@
-/* SYSTEM — game-system notice, cold blue control-room identity. */
+/* SYSTEM — aviso do sistema de jogo, mesma identidade da HUD (SAO + King's Avatar):
+   painel quase preto, ciano para estrutura, cor de severidade só no acento. */
 [data-theme="system"] .ln-frame {
-  --lm-bg: #0A1428;
-  --lm-surface: #122642;
-  --lm-surface-raised: #19385A;
-  --lm-fg: #F2F7FF;
-  --lm-dim: #B7CBE1;
-  --lm-accent: #3DB8FF;
-  --lm-border: #3DB8FF;
-  --lm-emitter: #BFE7FF;
-  --lm-info: #3DB8FF;
-  --lm-info-text: #DDF4FF;
-  --lm-info-soft: rgba(61, 184, 255, 0.14);
-  --lm-success: #6DE3C1;
-  --lm-success-text: #D8FFF2;
-  --lm-success-soft: rgba(109, 227, 193, 0.14);
-  --lm-warning: #F3C969;
-  --lm-warning-text: #FFF0B8;
-  --lm-warning-soft: rgba(243, 201, 105, 0.16);
-  --lm-error: #F2768E;
-  --lm-error-text: #FFD9E1;
-  --lm-error-soft: rgba(242, 118, 142, 0.16);
-  --lm-stat-bg: rgba(61, 184, 255, 0.12);
-  --lm-font-display: "Orbitron", "Rajdhani", "Segoe UI", sans-serif;
+  --lm-bg: #07080C;
+  --lm-surface: #10131B;
+  --lm-surface-raised: #171B26;
+  --lm-fg: #E8ECF4;
+  --lm-dim: #9AA3B2;
+  --lm-accent: #00E5FF;
+  --lm-border: #2A3144;
+  --lm-emitter: #9AA3B2;
+  --lm-info: #00E5FF;
+  --lm-info-text: #9DF4FF;
+  --lm-info-soft: rgba(0, 229, 255, 0.12);
+  --lm-success: #2EE6A6;
+  --lm-success-text: #A8F5D9;
+  --lm-success-soft: rgba(46, 230, 166, 0.12);
+  --lm-warning: #FFD60A;
+  --lm-warning-text: #FFE680;
+  --lm-warning-soft: rgba(255, 214, 10, 0.12);
+  --lm-error: #FF6B81;
+  --lm-error-text: #FFB3BE;
+  --lm-error-soft: rgba(255, 107, 129, 0.12);
+  --lm-stat-bg: rgba(0, 229, 255, 0.10);
+  --lm-font-display: "Barlow Condensed", "Rajdhani", "Segoe UI", sans-serif;
   --lm-font-ui: "Rajdhani", "Segoe UI", sans-serif;
-  --lm-font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  --lm-radius: 3px;
-  --lm-cut: none;
-  --lm-shadow: 0 0 30px rgba(61, 184, 255, 0.2), 0 20px 55px rgba(0, 0, 0, 0.72);
-  --lm-glow: rgba(61, 184, 255, 0.2);
+  --lm-font-mono: "Share Tech Mono", ui-monospace, Consolas, monospace;
+  --lm-radius: 0;
+  --lm-cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  --lm-shadow: 0 20px 55px rgba(0, 0, 0, 0.72);
+  --lm-glow: rgba(0, 229, 255, 0.16);
   background:
-    repeating-linear-gradient(0deg, transparent 0 31px, rgba(61, 184, 255, 0.06) 32px),
-    repeating-linear-gradient(90deg, transparent 0 47px, rgba(61, 184, 255, 0.045) 48px),
-    linear-gradient(180deg, rgba(61, 184, 255, 0.18), rgba(10, 20, 40, 0.98) 65%);
-  border: 2px solid rgba(61, 184, 255, 0.78);
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.018) 3px 4px),
+    linear-gradient(180deg, #131722, #0D1018);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--lm-border), inset 4px 0 0 var(--lm-accent);
   backdrop-filter: blur(7px);
 }
+/* O recorte chanfrado come a borda na diagonal; a moldura interna fica só no overlay. */
 [data-theme="system"] .ln-frame::before {
-  inset: 7px;
-  border: 1px solid rgba(191, 231, 255, 0.7);
-  box-shadow: inset 0 0 0 3px #0A1428, inset 0 0 0 4px rgba(61, 184, 255, 0.32);
+  inset: 8px 8px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--lm-accent) 38%, transparent);
+  box-shadow: none;
 }
 [data-theme="system"] .ln-message header::before {
   content: "[!]";
   color: var(--lm-accent);
-  font: 800 16px var(--lm-font-mono);
+  font: 400 16px var(--lm-font-mono);
   letter-spacing: 0.04em;
 }
 [data-theme="system"] .ln-message header > i { display: none; }
 [data-theme="system"] .ln-frame::after {
   content: "[ STATUS ONLINE ]";
   position: absolute;
-  right: 18px;
+  right: 20px;
   bottom: 10px;
-  color: rgba(191, 231, 255, 0.72);
-  font: 9px var(--lm-font-mono);
+  color: var(--lm-dim);
+  font: 400 10px var(--lm-font-mono);
   letter-spacing: 0.16em;
-}
-[data-theme="system"] .ln-message > .ln-frame {
-  background:
-    radial-gradient(100% 80% at 50% -18%, rgba(61, 184, 255, 0.22), transparent 64%),
-    radial-gradient(90% 70% at 100% 100%, rgba(116, 78, 214, 0.12), transparent 60%),
-    linear-gradient(168deg, rgba(18, 38, 66, 0.98), rgba(10, 20, 40, 0.99));
 }
 [data-theme="system"] .ln-message .ln-tag {
   color: var(--lm-accent);
-  background: var(--lm-bg);
-  border-color: rgba(61, 184, 255, 0.48);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--lm-accent) 55%, transparent);
+  box-shadow: none;
+  font-family: var(--lm-font-mono);
+  font-weight: 400;
 }
-[data-theme="system"] .ln-message header h2,
+[data-theme="system"] .ln-message header h2 {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+}
 [data-theme="system"] .ln-message .ln-origin {
-  text-shadow: 0 0 12px rgba(61, 184, 255, 0.48);
+  font-family: var(--lm-font-mono);
+  text-shadow: none;
+  opacity: 1;
 }
+[data-theme="system"] .ln-message .ln-origin i { color: var(--lm-accent); }
 [data-theme="system"] .ln-message[data-severity="success"] .ln-tag::before { content: "+ "; }
 [data-theme="system"] .ln-message[data-severity="warning"] .ln-tag::before { content: "[!] "; }
 [data-theme="system"] .ln-message[data-severity="error"] .ln-tag::before { content: "[X] "; }
+
+/* Cartão de log (ChatLog e prévia): uma coluna, sem moldura dupla nem rótulo de status.
+   O ícone da severidade volta no lugar do "[!]" e o corpo sobe de 13 para 15px. */
+@container (max-width: 520px) {
+  .ln-message[data-theme="system"] .ln-frame {
+    padding: 12px 14px 12px 18px;
+    row-gap: 2px;
+    background: linear-gradient(180deg, #131722, #0D1018);
+    box-shadow: inset 0 0 0 1px var(--lm-border), inset 4px 0 0 var(--lm-accent);
+  }
+  .ln-message[data-theme="system"] .ln-frame::before,
+  .ln-message[data-theme="system"] .ln-frame::after,
+  .ln-message[data-theme="system"] header::before { content: none; display: none; }
+  .ln-message[data-theme="system"] header > i {
+    display: inline-block;
+    font-size: 14px;
+    text-shadow: none;
+  }
+  .ln-message[data-theme="system"] header {
+    gap: 8px;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid var(--lm-border);
+  }
+  .ln-message[data-theme="system"] header h2 {
+    font-size: 21px;
+    line-height: 1.05;
+    letter-spacing: 0.03em;
+  }
+  .ln-message[data-theme="system"] .ln-tag {
+    margin-top: 0;
+    padding: 2px 6px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .ln-message[data-theme="system"] .ln-origin {
+    padding-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .ln-message[data-theme="system"] p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .ln-message[data-theme="system"] .ln-stat {
+    border-left-width: 2px;
+  }
+  .ln-message[data-theme="system"] .ln-stat span { font-size: 11px; }
+  .ln-message[data-theme="system"] .ln-stat b { font-size: 13px; }
+  .ln-message[data-theme="system"] footer {
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    opacity: 1;
+  }
+}

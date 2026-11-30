@@ -127,6 +127,30 @@ globalThis.ChatMessage = {
   },
 };
 
+// Journals: mínimo para o export (find por flag, páginas por dia, ownership).
+globalThis.CONST = {
+  DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 },
+  JOURNAL_ENTRY_PAGE_FORMATS: { HTML: 1, MARKDOWN: 2 },
+};
+const journals = [];
+const makeEntry = (data) => {
+  const entry = {
+    ...data,
+    pages: [],
+    getFlag: (ns, key) => data.flags?.[ns]?.[key],
+    createEmbeddedDocuments: async (_type, docs) => {
+      for (const doc of docs) {
+        const page = { ...doc, update: async (patch) => { page.text.content = patch["text.content"]; } };
+        entry.pages.push(page);
+      }
+    },
+  };
+  journals.push(entry);
+  return entry;
+};
+globalThis.JournalEntry = { create: async (data) => makeEntry(data) };
+globalThis.game.journal = { find: (fn) => journals.find(fn) };
+
 console.log("Lumenn Notify · runtime harness");
 
 console.log("\n[boot do módulo]");
@@ -216,6 +240,44 @@ const invalidBefore = createdMessages.length;
 await globalThis.game.lumennNotify.send({ profile: "quest", destination: "user", userId: "ghost" });
 if (createdMessages.length === invalidBefore) ok("send inválido bloqueado");
 else bad("send inválido bloqueado", "criou mensagem");
+
+console.log("\n[export para Journal]");
+const publicLog = journals.find((j) => j.flags["lumenn-notify"].journal.kind === "public");
+const publicHtml = publicLog?.pages.map((p) => p.text.content).join("") ?? "";
+if (publicLog && publicLog.ownership.default === 2 && publicHtml.includes("NOVA MISSÃO") && publicHtml.includes("Texto editado no gerenciador."))
+  ok("mensagens públicas vão para o registro geral (todos observam)");
+else bad("mensagens públicas vão para o registro geral", JSON.stringify(publicLog));
+if (publicLog?.pages.length === 1) ok("uma página por dia, entradas acumuladas na mesma página");
+else bad("uma página por dia", `${publicLog?.pages.length} páginas`);
+const p1Log = journals.find((j) => j.flags["lumenn-notify"].journal.userId === "p1");
+if (p1Log && p1Log.ownership.default === 0 && p1Log.ownership[ "p1" ] === 2 && p1Log.pages[0].text.content.includes("NOVA MISSÃO"))
+  ok("whisper cria Journal exclusivo do jogador (default NONE, jogador OBSERVER)");
+else bad("whisper cria Journal exclusivo do jogador", JSON.stringify(p1Log));
+if (!publicHtml.includes("Jogador 1")) ok("whisper não vaza para o registro geral");
+else bad("whisper não vaza para o registro geral", publicHtml);
+const gmCount = journals.length;
+await globalThis.game.lumennNotify.send({ profile: "alert", title: "SÓ GM", destination: "gm" });
+const gmLog = journals.find((j) => j.flags["lumenn-notify"].journal.kind === "gm");
+if (gmLog && gmLog.ownership.default === 0 && gmLog.pages[0].text.content.includes("SÓ GM") && !publicHtml.includes("SÓ GM"))
+  ok("whisper só para GM vai para o registro do GM");
+else bad("whisper só para GM vai para o registro do GM", JSON.stringify(gmLog));
+await globalThis.game.lumennNotify.send({ profile: "alert", title: "<b>XSS</b>", destination: "all" });
+if (publicLog.pages[0].text.content.includes("&lt;b&gt;XSS&lt;/b&gt;")) ok("conteúdo do Journal escapa HTML");
+else bad("conteúdo do Journal escapa HTML", publicLog.pages[0].text.content);
+await globalThis.game.settings.set("lumenn-notify", "exportJournal", false);
+const pagesBefore = publicLog.pages[0].text.content.length;
+await globalThis.game.lumennNotify.send({ profile: "alert", title: "NÃO EXPORTAR", destination: "all" });
+if (publicLog.pages[0].text.content.length === pagesBefore && journals.length >= gmCount) ok("setting exportJournal desligada não grava");
+else bad("setting exportJournal desligada não grava", "gravou mesmo desligada");
+await globalThis.game.settings.set("lumenn-notify", "exportJournal", true);
+const realCreate = globalThis.JournalEntry.create;
+globalThis.JournalEntry.create = async () => { throw new Error("falha simulada"); };
+globalThis.game.journal = { find: () => undefined };
+const survived = await globalThis.game.lumennNotify.send({ profile: "alert", title: "FALHA", destination: "all" });
+if (survived?.content.includes("FALHA")) ok("falha no Journal não impede a mensagem");
+else bad("falha no Journal não impede a mensagem", "send quebrou");
+globalThis.JournalEntry.create = realCreate;
+globalThis.game.journal = { find: (fn) => journals.find(fn) };
 
 console.log("\n[grupos]");
 await globalThis.game.lumennNotify.saveGroups({ "g-1": { id: "g-1", name: "Mesa 1", userIds: ["p1", "p2"] } });
@@ -308,6 +370,87 @@ if (initHook) {
   if (kb.includes("lumenn-notify.open-manager")) ok("keybinding open-manager registrado");
   else bad("keybinding open-manager registrado", JSON.stringify(kb));
 } else bad("hook init disponível", "ausente");
+
+console.log("\n[HUD: markup do console]");
+const { deliverySummary } = await import(pathToFileURL(join(ROOT, "scripts", "lumenn-notify-manager.js")).href);
+let console_ = null;
+globalThis.foundry.applications.api.ApplicationV2.prototype.render = function () {
+  console_ = this;
+  return this;
+};
+globalThis.game.lumennNotify.openManager();
+if (console_) ok("openManager instancia o console");
+else bad("openManager instancia o console", "render não foi chamado");
+if (console_) {
+  const profilesHtml = await console_._renderHTML();
+  console_.state.tab = "groups";
+  const groupsHtml = await console_._renderHTML();
+  console_.state.tab = "profiles";
+  const both = profilesHtml + groupsHtml;
+  const actions = ["selectProfile", "selectGroup", "newProfile", "newGroup", "duplicateProfile", "saveProfile", "deleteProfile", "useProfile", "importProfiles", "exportProfiles", "saveGroup", "deleteGroup"];
+  const missingActions = actions.filter((a) => !both.includes(`data-action="${a}"`));
+  if (!missingActions.length) ok(`as ${actions.length} ações continuam no markup`);
+  else bad("ações no markup", missingActions.join(", "));
+  const fields = ["name", "type", "narrative", "icon", "title", "emitter", "body", "tag", "footer", "stats", "mode", "duration", "sound", "recipient", "recipientUser", "recipientGroup", "groupName", "groupUsers"];
+  const missingFields = fields.filter((f) => !both.includes(`data-lm-field="${f}"`));
+  if (!missingFields.length) ok(`os ${fields.length} campos data-lm-field continuam no markup`);
+  else bad("campos data-lm-field", missingFields.join(", "));
+  const controlIds = [...both.matchAll(/<(?:input|select|textarea)\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+  const unlabeled = controlIds.filter((id) => !both.includes(`for="${id}"`));
+  if (controlIds.length && !unlabeled.length) ok(`${controlIds.length} controles com label associado`);
+  else bad("controles com label associado", unlabeled.join(", ") || "nenhum controle com id");
+  const bareControls = [...both.matchAll(/<(?:input|select|textarea)\b(?![^>]*\bid=)[^>]*>/g)].map((m) => m[0]);
+  if (!bareControls.length) ok("nenhum controle sem id");
+  else bad("nenhum controle sem id", bareControls.join(" | "));
+  for (const [label, needle] of [
+    ["faixa de status viva", 'class="lm-status-strip"'],
+    ["faixa anuncia mudanças", 'aria-live="polite"'],
+    ["resumo de entrega", 'class="lm-summary"'],
+    ["canal em PT-BR", "Chat + overlay"],
+    ["botão Enviar com destino", "data-lm-send-target"],
+    ["destino junto ao envio", 'class="lm-send-bar"'],
+    ["tema global mostrado no cabeçalho", 'class="lm-theme-chip"'],
+  ]) {
+    if (profilesHtml.includes(needle)) ok(label);
+    else bad(label, `ausente: ${needle}`);
+  }
+  if ((profilesHtml.match(/lm-theme-chip/g) ?? []).length === 1) ok("tema aparece uma vez no cabeçalho, não por item");
+  else bad("tema aparece uma vez no cabeçalho", "chip repetido");
+  if (!/text-transform|[·]\s*Tema|→/.test(profilesHtml)) ok("sem separadores '·' de meta nem setas em botões");
+  else bad("sem separadores '·' de meta nem setas em botões", "marcador encontrado");
+  if (groupsHtml.includes('class="lm-members"') && !groupsHtml.includes('class="lm-send-bar"')) ok("aba Grupos lista membros e não oferece envio");
+  else bad("aba Grupos lista membros e não oferece envio", "markup inesperado");
+}
+
+console.log("\n[HUD: resumo de entrega]");
+const hudUsers = [
+  { id: "gm-1", name: "GM", isGM: true, active: true },
+  { id: "p1", name: "Jogador 1", isGM: false, active: true },
+  { id: "p2", name: "Jogador 2", isGM: false, active: false },
+];
+const hudGroups = { "g-1": { id: "g-1", name: "Mesa 1", userIds: ["p1", "p2"] }, "g-0": { id: "g-0", name: "Vazio", userIds: [] } };
+const base = { users: hudUsers, groups: hudGroups, selfId: "gm-1", theme: "horror", mode: "both", durationS: 6, sound: true };
+const summaryAll = deliverySummary({ ...base, recipient: "all" });
+if (!summaryAll.blocked && summaryAll.channel === "Chat + overlay" && summaryAll.duration === "6 s") ok("todos: canal e duração legíveis");
+else bad("todos: canal e duração legíveis", JSON.stringify(summaryAll));
+const emptyGroup = deliverySummary({ ...base, recipient: "group", groupId: "g-0" });
+if (emptyGroup.blocked && emptyGroup.warnings.some((w) => w.level === "error")) ok("grupo vazio bloqueia o envio com erro visível");
+else bad("grupo vazio bloqueia o envio", JSON.stringify(emptyGroup));
+const noUser = deliverySummary({ ...base, recipient: "user", userId: "" });
+if (noUser.blocked) ok("jogador não escolhido bloqueia o envio");
+else bad("jogador não escolhido bloqueia o envio", JSON.stringify(noUser));
+const offline = deliverySummary({ ...base, recipient: "user", userId: "p2", mode: "overlay" });
+if (!offline.blocked && offline.warnings.some((w) => w.level === "warn")) ok("jogador offline com overlay gera aviso, sem bloquear");
+else bad("jogador offline com overlay gera aviso", JSON.stringify(offline));
+const untilClick = deliverySummary({ ...base, recipient: "all", durationS: 0 });
+if (untilClick.duration === "Até o clique") ok("duração 0 vira 'Até o clique'");
+else bad("duração 0 vira 'Até o clique'", untilClick.duration);
+const chatOnly = deliverySummary({ ...base, recipient: "all", mode: "chat" });
+if (chatOnly.duration === "Não se aplica") ok("somente chat: duração não se aplica");
+else bad("somente chat: duração não se aplica", chatOnly.duration);
+const noGroups = deliverySummary({ ...base, groups: {}, recipient: "group", groupId: "" });
+if (noGroups.blocked && noGroups.who === "Nenhum grupo salvo") ok("sem grupos salvos: destino bloqueado e explicado");
+else bad("sem grupos salvos", JSON.stringify(noGroups));
 
 if (failed) {
   console.error(`\nFAIL · ${failed} check(s) falharam`);

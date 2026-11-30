@@ -5,6 +5,28 @@ Todas as mudanças relevantes do módulo **Lumenn Notify** são registradas aqui
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento é [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-11-30
+
+- **Export para Journal.** Cada mensagem enviada vira uma entrada num
+  JournalEntry, uma página por dia. Mensagens públicas vão para
+  "Lumenn Notify · Registro geral" (todos observam). Whispers para jogadores
+  criam um Journal exclusivo por jogador ("Mensagens privadas · <nome>",
+  ownership padrão NONE e só aquele jogador OBSERVER). Whispers só para o GM vão
+  para "Registro do GM", invisível aos jogadores. Só o cliente do GM escreve, o
+  conteúdo é escapado e uma falha no Journal não impede a mensagem. Pode ser
+  desligado em "Exportar mensagens para Journal" (ligado por padrão).
+- **HUD refeita** (SAO + The King's Avatar): fundo quase preto, amarelo só na
+  ação principal, ciano na estrutura, cantos chanfrados, scanlines estáticas e
+  Barlow Condensed embutida (`assets/fonts/`, licença OFL). A coluna direita vira
+  despacho (preset, prévia, resumo de destino e barra de envio fixa) e a janela
+  compacta rola sem estourar na horizontal.
+- **Cartão de chat do tema System** na mesma paleta da HUD: sem borda dupla nem
+  "STATUS ONLINE" no log, título condensado em uma linha, corpo de 15px e barra de
+  acento na esquerda. Perfis sem tag não mostram mais um chip vazio.
+- O selo "Nativo" por perfil virou um cadeado (o texto segue para leitor de tela).
+- O teste estático troca a proibição de caixa alta por um limite: só em rótulos de
+  exibição, no máximo 14 regras.
+
 ## [0.3.3] - 2026-10-12
 
 - O cartão no ChatLog vira entrada de log: título em uma linha, corpo denso e
